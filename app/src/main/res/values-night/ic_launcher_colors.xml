@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式的圖示背景（部分桌面會套用） -->
+    <color name="ic_launcher_background">#111827</color>
+</resources>

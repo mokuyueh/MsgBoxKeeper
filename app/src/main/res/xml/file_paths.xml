@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="stickers" path="stickers/" />
+    <!-- 收藏裡存進 APP 的檔案，打開時交給其他 APP -->
+    <files-path name="keep" path="keep/" />
+    <!-- LINE 聊天室相簿：暫存的大圖與影片（分享、播放用） -->
+    <cache-path name="line_album" path="line_album_tmp/" />
+</paths>

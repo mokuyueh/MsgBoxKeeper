@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 下載 LINE 貼圖圖片 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 顯示本 APP 的合併通知（Android 13 以上需要使用者允許） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 讓使用者一鍵把電池設為「不受限制」 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 聊天室與收藏的圖片格子：讀取相簿的相片和影片（第一次點圖片按鈕時才詢問） -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- 圖片資訊顯示拍照地點（GPS）：Android 10 以上需要「存取相片位置」 -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+
+    <!-- 讓「在 LINE 中開啟」找得到 LINE 應用程式 -->
+    <queries>
+        <package android:name="jp.naver.line.android" />
+        <!-- Instagram 私訊測試：打開 Instagram、分享到 Instagram 的 Messages -->
+        <package android:name="com.instagram.android" />
+        <!-- Shizuku：檢查有沒有安裝（讀 LINE 聊天室圖片的測試功能用） -->
+        <package android:name="moe.shizuku.privileged.api" />
+        <!-- 直接用系統的「檔案」APP 打開 LINE 主題資料夾 -->
+        <package android:name="com.google.android.documentsui" />
+        <package android:name="com.android.documentsui" />
+        <!-- 收藏的迴紋針：列出手機裡能提供檔案的 APP（檔案管理員等） -->
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <!-- 開發者模式的通知記錄：顯示各 APP 的名稱與圖示、長按「開啟該 APP」 -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".MsgBoxApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:enableOnBackInvokedCallback="true"
+        android:requestLegacyExternalStorage="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MsgBox"
+        tools:targetApi="33">
+
+        <!-- adjustResize：鍵盤跳出時由聊天室底部打字框自己往上移（imePadding），整個畫面不會被推上去 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 分享目標（Share target）：LINE「傳送聊天記錄」的 .txt、或從「檔案」APP 分享的 LINE 主題檔 -->
+            <!-- 分享選單裡顯示「匯入聊天記錄」（比照「存到收藏」用功能名稱） -->
+            <intent-filter android:label="@string/share_import_chat_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- LINE 主題檔（themefile.數字，沒有副檔名，「檔案」APP 分享時多半是這兩種） -->
+            <intent-filter android:label="@string/share_import_theme_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+            <!-- 用「開啟」匯入 LINE 主題檔：themefile.數字 沒有副檔名，系統當成「未知類型」 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android 分享選單裡獨立的「存到收藏」：選了直接存進收藏並打開收藏分頁 -->
+        <activity-alias
+            android:name=".ShareToKeep"
+            android:exported="true"
+            android:icon="@mipmap/ic_keep_share"
+            android:label="@string/share_to_keep_label"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- 對話泡泡（Bubbles）展開後的聊天室小視窗 -->
+        <activity
+            android:name=".BubbleActivity"
+            android:allowEmbedded="true"
+            android:documentLaunchMode="always"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- 讀取其他 APP 通知的服務；使用者需在系統設定「通知存取權」開啟 -->
+        <service
+            android:name=".LineNotificationListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- 接收通知欄「回覆」打的文字 -->
+        <receiver
+            android:name=".ReplyReceiver"
+            android:exported="false" />
+
+        <!-- Instagram 合併通知的「讚」按鈕 -->
+        <receiver
+            android:name=".LikeReceiver"
+            android:exported="false" />
+
+        <!-- 讓狀態欄通知能顯示存好的貼圖 -->
+        <!-- Shizuku：讓 Shizuku 把連線交給本 APP（官方要求的寫法） -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- 讓 APP 內的語言設定在 Android 12 以下也能保存 -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+            <!-- 延遲發送（開發者選項測試）：時間到被叫醒送出 -->
+        <receiver
+            android:name=".DelaySendReceiver"
+            android:exported="false" />
+
+    </application>
+</manifest>

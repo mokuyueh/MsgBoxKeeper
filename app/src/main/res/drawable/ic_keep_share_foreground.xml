@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- APP 圖示前景＋右下角書籤 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@mipmap/ic_launcher_foreground" />
+    <item
+        android:bottom="24dp"
+        android:drawable="@drawable/ic_keep_badge"
+        android:left="58dp"
+        android:right="24dp"
+        android:top="58dp" />
+</layer-list>
